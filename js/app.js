@@ -37,18 +37,99 @@
         return h + '\u00A0' + plural(h, 'час', 'часа', 'часов');
     }
 
-    /* ---------- тема ---------- */
-    function setTheme(name) {
-        document.documentElement.setAttribute('data-theme', name);
-        try { localStorage.setItem('vsched-theme', name); } catch (e) {}
-        $('theme-btn').textContent = name === 'light' ? '☀' : '☾';
+    function monthShift(key, delta) {
+        const parts = String(key).split('-').map(Number);
+        const t = parts[0] * 12 + (parts[1] - 1) + delta;
+        return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0');
+    }
+    function activeMonths(cfg) {
+        const all = [...(cfg.months || [])].filter((m) => /^\d{4}-\d{2}$/.test(String(m))).sort();
+        if (!all.length) throw new Error('в data/config.json пустой список months');
+        const back = Number(cfg.staticMonthsBack);
+        const cutoff = monthShift(todayISO().slice(0, 7), -(Number.isFinite(back) ? back : 1));
+        const list = all.filter((m) => m >= cutoff);
+        return list.length ? list : all.slice(-1);
+    }
+
+    /* ---------- нормализация игр ----------
+       Компактный формат: date — число дня, год и месяц берутся из month файла,
+       case вычисляется из url. Старый формат (полная ISO-дата, явный case) тоже поддерживается. */
+    function normalizeGame(g, monthKey) {
+        const out = Object.assign({}, g);
+        const d = g.date;
+        let iso = null;
+        if (typeof d === 'number' || /^\d{1,2}$/.test(String(d == null ? '' : d))) {
+            const n = Number(d);
+            if (/^\d{4}-\d{2}$/.test(String(monthKey || '')) && n >= 1 && n <= 31) {
+                iso = monthKey + '-' + String(n).padStart(2, '0');
+            }
+        } else if (/^\d{4}-\d{2}-\d{2}$/.test(String(d || ''))) {
+            iso = String(d);
+        }
+        out.date = iso;
+        if (!out.case && out.url) {
+            const m = String(out.url).match(/\/game\/(\d+)/);
+            if (m) out.case = '№ ' + m[1];
+        }
+        return out;
+    }
+
+    /* ---------- тема (анимация как на vireist.ru) ---------- */
+    function setTheme(name, silent) {
+        const root = document.documentElement;
+        const animate = !silent && window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches;
+        if (animate) root.classList.add('theme-anim');
+        root.setAttribute('data-theme', name);
+        if (!silent) { try { localStorage.setItem('vireist-theme', name); } catch (e) {} }
+        $('theme-btn').textContent = name === 'dark' ? '☀' : '☾';
+        if (animate) {
+            clearTimeout(setTheme._t);
+            setTheme._t = setTimeout(() => root.classList.remove('theme-anim'), 500);
+        }
     }
     function initTheme() {
         let saved = null;
-        try { saved = localStorage.getItem('vsched-theme'); } catch (e) {}
-        setTheme(saved || 'dark');
+        try { saved = localStorage.getItem('vireist-theme') || localStorage.getItem('vsched-theme'); } catch (e) {}
+        setTheme(saved || 'dark', true);
         $('theme-btn').addEventListener('click', () => {
-            setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+            setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+    }
+
+    /* ---------- мобильное меню (как на vireist.ru) ---------- */
+    function initNavDrawer() {
+        const drawer = $('nav-drawer'), backdrop = $('nav-backdrop');
+        const openBtn = $('nav-open'), closeBtn = $('nav-close');
+        if (!drawer || !backdrop || !openBtn) return;
+        $('nav-drawer-list').innerHTML = $('main-nav').innerHTML;
+        const open = () => {
+            drawer.classList.add('open'); backdrop.classList.add('open');
+            document.body.classList.add('no-scroll');
+            drawer.setAttribute('aria-hidden', 'false');
+        };
+        const close = () => {
+            drawer.classList.remove('open'); backdrop.classList.remove('open');
+            document.body.classList.remove('no-scroll');
+            drawer.setAttribute('aria-hidden', 'true');
+        };
+        openBtn.addEventListener('click', open);
+        if (closeBtn) closeBtn.addEventListener('click', close);
+        backdrop.addEventListener('click', close);
+        drawer.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    }
+
+    /* ---------- лого: оборот и наверх (как на vireist.ru) ---------- */
+    function initLogo() {
+        const logo = document.querySelector('.logo');
+        if (!logo) return;
+        logo.addEventListener('click', (e) => {
+            e.preventDefault();
+            logo.classList.remove('logo-spin');
+            void logo.offsetWidth;
+            logo.classList.add('logo-spin');
+            const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
         });
     }
 
@@ -73,9 +154,7 @@
         fetch('data/config.json?ts=' + Date.now(), { cache: 'no-store' })
             .then((r) => { if (!r.ok) throw new Error('config.json: HTTP ' + r.status); return r.json(); })
             .then((cfg) => {
-                const list = [...(cfg.months || [])]
-                    .filter((m) => /^\d{4}-\d{2}$/.test(String(m)))
-                    .sort();
+                const list = activeMonths(cfg);
                 if (!list.length) throw new Error('в data/config.json пустой список months');
                 return Promise.allSettled(list.map((m) =>
                     fetch('data/' + m + '.json?ts=' + Date.now(), { cache: 'no-store' })
@@ -89,7 +168,7 @@
                             if (r.value.j.month && r.value.j.month !== list[i]) {
                                 console.warn('Поле month в файле ' + list[i] + '.json не совпадает с именем файла.');
                             }
-                            (r.value.j.games || []).forEach((g) => games.push(g));
+                            (r.value.j.games || []).forEach((g) => games.push(normalizeGame(g, list[i])));
                         } else {
                             missing.push(list[i]);
                         }
@@ -142,10 +221,20 @@
         state.mi = idx >= 0 ? idx : state.months.length - 1;
         state.sel = null;
 
-        $('cal-prev').addEventListener('click', () => { if (state.mi > 0) { state.mi--; state.sel = null; render(); } });
-        $('cal-next').addEventListener('click', () => { if (state.mi < state.months.length - 1) { state.mi++; state.sel = null; render(); } });
+        $('cal-prev').addEventListener('click', () => {
+            if (state.mi > 0) { state.mi--; state.sel = null; setHash(null, true); render(); }
+        });
+        $('cal-next').addEventListener('click', () => {
+            if (state.mi < state.months.length - 1) { state.mi++; state.sel = null; setHash(null, true); render(); }
+        });
+        window.addEventListener('hashchange', () => { if (!applyHash(true)) { state.sel = null; render(); } });
+        window.addEventListener('popstate', () => { if (!applyHash(true)) { state.sel = null; render(); } });
 
-        render();
+        if (!applyHash(true)) render();
+
+        /* интерактивный календарь готов — прячем статическую версию для ботов */
+        const ss = $('static-schedule');
+        if (ss) ss.hidden = true;
     }
 
     function monthGames(mo) {
@@ -153,6 +242,44 @@
     }
     function gamesOn(mo, d) {
         return monthGames(mo).filter((g) => g._p.d === d);
+    }
+
+    /* ---------- ссылки на дни (#2026-12-05) ---------- */
+    function hashISO() {
+        const h = decodeURIComponent(String(location.hash || '').replace(/^#/, ''));
+        return /^\d{4}-\d{2}-\d{2}$/.test(h) ? h : null;
+    }
+    function setHash(iso, replace) {
+        const url = location.pathname + location.search + (iso ? '#' + iso : '');
+        try {
+            if (replace) history.replaceState(null, '', url);
+            else history.pushState(null, '', url);
+        } catch (e) {}
+    }
+    function applyHash(scroll) {
+        const iso = hashISO();
+        if (!iso) return false;
+        const p = parseISO(iso);
+        const mi = state.months.findIndex((mo) => mo.y === p.y && mo.m === p.m);
+        if (mi < 0 || !gamesOn(state.months[mi], p.d).length) { setHash(null, true); return false; }
+        state.mi = mi;
+        state.sel = iso;
+        render();
+        if (scroll) {
+            const box = $('day-list');
+            if (box && !box.hidden) box.scrollIntoView({ block: 'start' });
+        }
+        return true;
+    }
+    function copyDayLink(iso) {
+        const url = location.origin + location.pathname + location.search + '#' + iso;
+        setHash(iso, true);
+        const done = () => toast('Ссылка на день скопирована: ' + url);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done, () => toast(url));
+        } else {
+            toast(url);
+        }
     }
 
     /* ---------- статусы ---------- */
@@ -250,7 +377,12 @@
             if (list.length) cls.push('has');
             if (state.sel === iso) cls.push('sel');
 
-            h += '<div class="' + cls.join(' ') + '"' + (list.length ? ' data-date="' + iso + '" role="button" tabindex="0" aria-label="Игры ' + d + ' ' + MONTH_SHORT[mo.m - 1] + '"' : '') + '>';
+            if (list.length) {
+                h += '<a class="' + cls.join(' ') + '" href="#' + iso + '" data-date="' + iso + '"'
+                    + ' aria-label="Игры ' + d + ' ' + MONTH_SHORT[mo.m - 1] + '">';
+            } else {
+                h += '<div class="' + cls.join(' ') + '">';
+            }
             h += '<span class="d">' + d + '</span>';
             if (list.length) {
                 const allPlayed = list.every((g) => g.date < t);
@@ -259,15 +391,20 @@
                     + (list.length > 1 ? '<span class="cnt' + (allPlayed ? ' played' : '') + '">×' + list.length + '</span>' : '')
                     + '</span>';
             }
-            h += '</div>';
+            h += list.length ? '</a>' : '</div>';
         }
         for (let i = 0; i < trail; i++) h += '<div class="cal-cell out"></div>';
         $('cal-grid').innerHTML = h;
 
-        $('cal-grid').querySelectorAll('.cal-cell.has').forEach((cell) => {
-            const open = () => { state.sel = cell.dataset.date; render(); };
-            cell.addEventListener('click', open);
-            cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        $('cal-grid').querySelectorAll('a.cal-cell.has').forEach((cell) => {
+            cell.addEventListener('click', (e) => {
+                e.preventDefault();
+                const iso = cell.dataset.date;
+                if (state.sel === iso) return;
+                state.sel = iso;
+                setHash(iso);
+                render();
+            });
         });
 
         renderList(mo);
@@ -284,11 +421,14 @@
         return first ? first.date : null;
     }
 
-    function tgLink(g) {
+    function tgLink(g, reserve) {
         const tg = state.data.brand.tg;
         if (!tg) return '';
         const p = g._p;
-        const text = 'Здравствуйте! Хочу записаться на игру «' + g.name + '» (' + p.d + ' ' + MONTH_SHORT[p.m - 1] + ', ' + (g.time || 'время уточняется') + ' МСК).';
+        const when = p.d + ' ' + MONTH_SHORT[p.m - 1] + ', ' + (g.time || 'время уточняется') + ' МСК';
+        const text = reserve
+            ? 'Здравствуйте! На игру «' + g.name + '» (' + when + ') мест нет. Хочу записаться в резерв.'
+            : 'Здравствуйте! Хочу записаться на игру «' + g.name + '» (' + when + ').';
         return 'https://t.me/' + tg.replace(/^@/, '') + '?text=' + encodeURIComponent(text);
     }
 
@@ -297,6 +437,7 @@
         const st = statusOf(g, played);
         const url = g.url || '';
         const fest = isFest(g);
+        const reserve = !played && st.cls === 'full';
 
         let h = '<article class="game-card' + (played ? ' played' : '') + (fest ? ' fest' : '') + '"' + (url && !played ? ' data-url="' + esc(url) + '"' : '') + '>';
         if (fest) h += '<span class="fest-flag">' + esc(g.event || 'ФЕСТИВАЛЬ • ВХОД ПО ЗАПИСИ') + '</span>';
@@ -320,8 +461,15 @@
         if (g.description) h += '<p class="gc-desc">' + esc(g.description) + '</p>';
         h += '<div class="gc-foot"><div class="gc-actions">';
         if (url) h += '<a class="btn ghost" href="' + esc(url) + '" target="_blank" rel="noopener">Дело на сайте</a>';
-        const tg = tgLink(g);
-        if (tg && !played) h += '<a class="btn" href="' + esc(tg) + '" target="_blank" rel="noopener">Записаться в Telegram</a>';
+        const tg = tgLink(g, reserve);
+        if (tg && !played) {
+            if (reserve) {
+                h += '<a class="btn reserve" href="' + esc(tg) + '" target="_blank" rel="noopener"'
+                    + ' title="Мест нет, запись в лист ожидания">Записаться в резерв</a>';
+            } else {
+                h += '<a class="btn" href="' + esc(tg) + '" target="_blank" rel="noopener">Записаться в Telegram</a>';
+            }
+        }
         h += '</div>' + (fest ? '<span class="price free">вход по записи</span>' : (g.price ? '<span class="price">' + esc(g.price) + '</span>' : '')) + '</div>';
         h += '</div></article>';
         return h;
@@ -338,6 +486,11 @@
         box.hidden = false;
         $('day-list-title').textContent = 'Игры ' + p.d + ' ' + MONTH_SHORT[p.m - 1];
         $('day-list-note').textContent = WD_GET[new Date(p.y, p.m - 1, p.d).getDay()] + ' • ' + list.length + ' ' + plural(list.length, 'игра', 'игры', 'игр');
+        const linkBtn = $('day-link');
+        if (linkBtn) {
+            linkBtn.hidden = false;
+            linkBtn.onclick = () => copyDayLink(iso);
+        }
         $('day-list-body').innerHTML = list.map(card).join('');
 
         $('day-list-body').querySelectorAll('.game-card[data-url]').forEach((el) => {
@@ -350,6 +503,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initTheme();
+        initNavDrawer();
+        initLogo();
         load();
     });
 })();

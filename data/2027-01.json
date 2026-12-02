@@ -2,11 +2,10 @@
   "month": "2027-01",
   "games": [
     {
-      "case": "№ 008",
       "name": "Синдром Лазаря | Полураспад",
       "format": "Ваншот",
       "system": "Полифония",
-      "date": "2027-01-05",
+      "date": 5,
       "time": "17:00",
       "durationHours": "3-5",
       "age": "16+",
@@ -19,11 +18,10 @@
       "cover": "covers/lazarus-half-life.jpg"
     },
     {
-      "case": "№ 001",
       "name": "И мир оделся в красоту",
       "format": "Триплшот",
       "system": "Irreality",
-      "date": "2027-01-08",
+      "date": 8,
       "time": "17:00",
       "durationHours": "5",
       "age": "16+",
@@ -36,11 +34,10 @@
       "cover": "covers/worlds-gone-beautiful.jpg"
     },
     {
-      "case": "№ 004",
       "name": "Motel",
       "format": "Ваншот",
       "system": "Irreality",
-      "date": "2027-01-09",
+      "date": 9,
       "time": "17:00",
       "durationHours": "5-6",
       "age": "18+",
@@ -53,11 +50,10 @@
       "cover": "covers/motel.jpg"
     },
     {
-      "case": "№ 002",
       "name": "Бэкап",
       "format": "Ваншот",
       "system": "Полифония",
-      "date": "2027-01-17",
+      "date": 17,
       "time": "10:15",
       "durationHours": "4-5",
       "age": "18+",
@@ -70,11 +66,10 @@
       "cover": "covers/backup.jpg"
     },
     {
-      "case": "№ 003",
       "name": "Уроборос | Мародёрство в форте Валтари",
       "format": "Ваншот",
       "system": "D&D 5e",
-      "date": "2027-01-23",
+      "date": 23,
       "time": "10:15",
       "durationHours": "5-7",
       "age": "16+",
@@ -87,11 +82,10 @@
       "cover": "covers/uroboros-fort.jpg"
     },
     {
-      "case": "№ 007",
       "name": "Уроборос | Слепой контракт",
       "format": "Ваншот",
       "system": "D&D 5e",
-      "date": "2027-01-30",
+      "date": 30,
       "time": "17:00",
       "durationHours": "4-5",
       "age": "16+",

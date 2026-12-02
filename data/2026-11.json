@@ -2,11 +2,10 @@
   "month": "2026-11",
   "games": [
     {
-      "case": "№ 003",
       "name": "Уроборос: Мародёрство в форте Валтари",
       "format": "Ваншот",
       "system": "D&D 5e",
-      "date": "2026-11-21",
+      "date": 21,
       "time": "10:30",
       "durationHours": 6,
       "age": "16+",
@@ -19,11 +18,10 @@
       "cover": "covers/uroboros-fort.jpg"
     },
     {
-      "case": "№ 008",
       "name": "Синдром Лазаря: Полураспад",
       "format": "Ваншот",
       "system": "Полифония",
-      "date": "2026-11-29",
+      "date": 29,
       "time": "16:00",
       "durationHours": 4,
       "age": "18+",
