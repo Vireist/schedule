@@ -2,11 +2,10 @@
   "month": "2026-12",
   "games": [
     {
-      "case": "№ 002",
       "name": "Бэкап",
       "format": "Ваншот",
       "system": "Полифония",
-      "date": "2026-12-05",
+      "date": 5,
       "time": "10:15",
       "durationHours": "3-5",
       "age": "18+",
@@ -19,11 +18,10 @@
       "cover": "covers/backup.jpg"
     },
     {
-      "case": "№ 003",
       "name": "Уроборос | Мародёрство в форте Валтари",
       "format": "Ваншот",
       "system": "D&D 5e",
-      "date": "2026-12-05",
+      "date": 5,
       "time": "17:00",
       "durationHours": 4,
       "age": "16+",
@@ -36,11 +34,10 @@
       "cover": "covers/uroboros-fort.jpg"
     },
     {
-      "case": "№ 009",
       "name": "Экспедиция в Потерянный Эвереск",
       "format": "Кампания",
       "system": "D&D 5e",
-      "date": "2026-12-12",
+      "date": 12,
       "time": "17:00",
       "durationHours": 5,
       "age": "16+",
@@ -53,11 +50,10 @@
       "cover": "covers/everesk.jpg"
     },
     {
-      "case": "№ 005",
       "name": "Май 24-го",
       "format": "Длинная кампания",
       "system": "Irreality",
-      "date": "2026-12-19",
+      "date": 19,
       "time": "10:30",
       "durationHours": "6",
       "age": "18+",

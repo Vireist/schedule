@@ -211,3 +211,90 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .pips{display:inline-flex;gap:5px;align-items:center}
 .pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--teal-dim);background:transparent}
 .pips i.taken{background:var(--teal);border-color:var(--teal)}
+
+/* ============ ССЫЛКИ НА ДНИ, РЕЗЕРВ, СТАТИЧЕСКАЯ ВЕРСИЯ ============ */
+a.cal-cell{text-decoration:none;color:inherit}
+#day-list{scroll-margin-top:84px}
+.day-list-note{margin-left:auto}
+.day-link{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    background:transparent;border:1px dashed var(--line);color:var(--muted);padding:6px 10px;cursor:pointer}
+.day-link:hover{color:var(--teal);border-color:var(--teal)}
+.btn.reserve{background:transparent;color:var(--orange);border-color:var(--orange)}
+.btn.reserve:hover{background:color-mix(in srgb,var(--orange) 12%,transparent);filter:none}
+.static-schedule{padding:26px 0 10px}
+.static-title{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:clamp(24px,4vw,36px);margin-bottom:8px}
+.static-note{color:var(--muted);font-size:14.5px;line-height:1.7;max-width:760px;margin-bottom:18px}
+.static-month{margin-top:22px}
+.static-month h3{font-family:var(--disp);text-transform:uppercase;font-size:24px;color:var(--teal);margin-bottom:10px}
+.static-day{border:1px solid var(--line);background:var(--panel);padding:16px 18px;margin-top:12px;scroll-margin-top:84px}
+.static-day h4{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.static-game{border-left:3px solid var(--teal);background:var(--panel-2);padding:12px 14px;margin-top:12px}
+.static-game h5{font-family:var(--disp);text-transform:uppercase;font-size:19px;line-height:1.2}
+.static-game h5 a{color:inherit;text-decoration:none}
+.static-game h5 a:hover{color:var(--teal)}
+.sg-meta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.9;margin-top:6px}
+.sg-desc{color:var(--muted);font-size:14.5px;line-height:1.65;margin-top:8px}
+.sg-links{font-family:var(--mono);font-size:12px;letter-spacing:.06em;margin-top:10px}
+.sg-links a{color:var(--teal);text-decoration:none;border-bottom:1px dashed var(--teal-dim)}
+.sg-links a:hover{border-bottom-style:solid}
+
+/* ============ БУРГЕР И МОБИЛЬНОЕ МЕНЮ (как на vireist.ru) ============ */
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.burger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+    width:34px;height:34px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.burger span{width:16px;height:2px;background:var(--ink);transition:background .2s}
+.burger:hover{border-color:var(--teal)}
+.burger:hover span{background:var(--teal)}
+.nav-drawer-list{display:flex;flex-direction:column}
+.nav-drawer-list a{font-family:var(--mono);font-size:13px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--muted);text-decoration:none;padding:14px 4px;border-bottom:1px dashed var(--line)}
+.nav-drawer-list a:hover{color:var(--teal)}
+@media (max-width:720px){
+    .nav{display:none}
+    .burger{display:flex}
+}
+
+/* ============ ВЫДВИЖНОЕ МЕНЮ ============ */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);z-index:80;background:var(--panel);
+    border-left:1px solid var(--line);box-shadow:var(--shadow);padding:22px 24px 30px;overflow-y:auto;
+    transform:translateX(105%);visibility:hidden;transition:transform .35s ease, visibility 0s linear .35s}
+.drawer.open{transform:translateX(0);visibility:visible;transition:transform .35s ease}
+.drawer-backdrop{position:fixed;inset:0;z-index:70;background:rgba(5,8,9,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;
+    border-bottom:1px dashed var(--line);padding-bottom:14px}
+.drawer-title{font-family:var(--disp);text-transform:uppercase;font-size:22px;letter-spacing:.04em}
+.drawer-title::before{content:"/// ";color:var(--teal)}
+.drawer-close{background:none;border:1px solid var(--line);color:var(--muted);width:34px;height:34px;cursor:pointer;font-size:18px;line-height:1}
+.drawer-close:hover{border-color:var(--teal);color:var(--teal)}
+body.no-scroll{overflow:hidden}
+
+/* ============ АНИМАЦИЯ ЛОГО ============ */
+.logo-v{transition:transform .4s cubic-bezier(.2,.9,.3,1.3)}
+.logo:hover .logo-v{transform:rotate(0deg) scale(1.08)}
+.logo-text small{transition:color .25s ease}
+.logo:hover .logo-text small{color:var(--teal)}
+.logo-spin .logo-v{animation:logo-flip .6s ease}
+@keyframes logo-flip{
+    0%  {transform:rotate(-4deg)}
+    45% {transform:rotate(176deg) scale(1.15)}
+    100%{transform:rotate(356deg) scale(1)}
+}
+
+/* ============ ПЛАВНАЯ СМЕНА ТЕМЫ ============ */
+@media (prefers-reduced-motion: no-preference){
+    html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after{
+        transition:background-color .45s ease, color .45s ease, border-color .45s ease,
+        fill .45s ease, stroke .45s ease, box-shadow .45s ease !important;
+    }
+}
+
+/* ============ ССЫЛКИ НА АРХИВ ============ */
+.archive-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:26px;padding-top:16px;
+    border-top:1px dashed var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.archive-links .ar-label{color:var(--muted)}
+.archive-links a{color:var(--teal);text-decoration:none;border:1px solid var(--line);padding:5px 9px}
+.archive-links a:hover{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+@media (max-width:720px){
+    body.archive .nav{display:flex}
+}
